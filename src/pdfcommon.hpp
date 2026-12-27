@@ -608,6 +608,11 @@ struct RawPixelImage {
     std::vector<std::byte> alpha;
     std::vector<std::byte> icc_profile;
     std::vector<double> decode;
+
+    void set_icc_profile(const char *profile_data, size_t profile_size) {
+        const auto profile_bytes = std::as_bytes(std::span(profile_data, profile_size));
+        icc_profile.assign(profile_bytes.begin(), profile_bytes.end());
+    }
 };
 
 struct jpg_image {

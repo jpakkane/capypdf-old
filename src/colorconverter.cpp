@@ -277,7 +277,24 @@ rvoe<RawPixelImage> PdfColorConverter::convert_image_to(RawPixelImage ri,
         transform, ri.pixels.data(), converted.pixels.data(), (cmsUInt32Number)num_pixels);
     cmsDeleteTransform(transform);
     converted.md.cs = (CapyPDF_Image_Colorspace)output_format;
-    converted.icc_profile.clear();
+    const std::vector<std::byte> *profile_data_ptr = nullptr;
+    switch(output_format) {
+    case CAPY_DEVICE_CS_RGB:
+        profile_data_ptr = &rgb_profile_data;
+        break;
+    case CAPY_DEVICE_CS_GRAY:
+        profile_data_ptr = &gray_profile_data;
+        break;
+    case CAPY_DEVICE_CS_CMYK:
+        profile_data_ptr = &cmyk_profile_data;
+        break;
+    }
+    if(profile_data_ptr) {
+        const auto &profile_data = *profile_data_ptr;
+        auto &raster = converted;
+        raster.set_icc_profile(reinterpret_cast<char const *>(profile_data.data()),
+                               profile_data.size());
+    }
     return converted;
 }
 
